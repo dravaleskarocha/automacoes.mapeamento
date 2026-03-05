@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <style>
+    :root { 
+      --lavender-soft: #f3f0f7; 
+      --lavender-medium: #a991d1;
+      --lavender-dark: #6b4fa3; 
+      --gray: #555; 
+    }
+    
+    body { 
+      background-color: var(--lavender-soft); 
+      color: var(--gray); 
+      padding: 20px 0;
+      background-image: radial-gradient(circle at 10% 10%, #eadaff 0%, transparent 20%),
+                        radial-gradient(circle at 90% 90%, #eadaff 0%, transparent 20%);
+    }
+
+    .card-form { 
+      max-width: 600px; 
+      margin: auto; 
+      background: white; 
+      padding: 40px; 
+      border-radius: 30px; 
+      box-shadow: 0 15px 35px rgba(107, 79, 163, 0.1); 
+      position: relative;
+    }
+
+    .lavender-icon { color: var(--lavender-medium); font-size: 1.5rem; position: absolute; opacity: 0.4; }
+
+    h2 { color: var(--lavender-dark); font-weight: bold; text-align: center; margin-bottom: 5px; font-family: 'Georgia', serif; }
+
+    .question-label { font-weight: 600; margin-top: 25px; display: block; color: #444; line-height: 1.4; }
+    
+    .range-container { position: relative; padding: 0 10px; margin-top: 15px; }
+    
+    .form-range::-webkit-slider-thumb { background: var(--lavender-dark); height: 22px; width: 22px; }
+    .form-range::-moz-range-thumb { background: var(--lavender-dark); }
+
+    .range-ticks {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 5px;
+      margin-top: -5px;
+    }
+    .range-ticks span {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 40px;
+      font-weight: bold;
+      color: #ccc;
+      font-size: 0.85rem;
+      transition: 0.3s;
+    }
+    
+    /* Legendas Não e Muito */
+    .range-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2px;
+      font-size: 0.7rem;
+      color: #999;
+      font-weight: 500;
+      text-transform: uppercase;
+    }
+
+    .btn-send { 
+      background: var(--lavender-dark); 
+      color: white; border: none; padding: 15px; border-radius: 50px; 
+      width: 100%; font-weight: bold; margin-top: 40px; 
+      box-shadow: 0 4px 15px rgba(107, 79, 163, 0.3);
+    }
+    
+    #mensagemSucesso { display: none; text-align: center; padding: 40px; }
+    .success-icon { color: var(--lavender-medium); font-size: 4rem; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="card-form">
+    <i class="bi bi-flower1 lavender-icon" style="top: 15px; left: 15px;"></i>
+    <i class="bi bi-flower1 lavender-icon" style="top: 15px; right: 15px;"></i>
+
+    <h2>Mapeamento Íntimo</h2>
+    <p class="text-center small mb-4" style="color: var(--lavender-medium);">Dra. Valeska Rocha</p>
+    
+    <form id="formPaciente">
+      <div class="mb-3">
+        <label class="question-label" style="margin-top:0">Nome Completo</label>
+        <input type="text" name="nome" class="form-control" required style="border-radius: 10px;">
+      </div>
+
+      <div class="mb-3">
+        <label class="question-label">E-mail</label>
+        <input type="email" name="email" class="form-control" required placeholder="exemplo@email.com" style="border-radius: 10px;">
+      </div>
+
+      <div class="row">
+        <div class="col-6">
+          <label class="question-label">Data de Nascimento</label>
+          <input type="text" id="nascimento" name="nascimento" class="form-control" required placeholder="DD/MM/AAAA" style="border-radius: 10px;">
+        </div>
+        <div class="col-6">
+          <label class="question-label">WhatsApp</label>
+          <input type="tel" name="telefone" class="form-control" required placeholder="(00) 00000-0000" style="border-radius: 10px;">
+        </div>
+      </div>
+
+      <div id="perguntasContainer"></div>
+
+      <button type="submit" class="btn-send" id="btnEnviar">ENVIAR AVALIAÇÃO</button>
+      <div id="spinner" class="text-center mt-3" style="display:none; color: var(--lavender-dark);">
+        <div class="spinner-border spinner-border-sm"></div> Gravando dados...
+      </div>
+    </form>
+
+    <div id="mensagemSucesso">
+      <i class="bi bi-check2-circle success-icon"></i>
+      <h4 class="mt-3" style="color: var(--lavender-dark);">Enviado com sucesso</h4>
+      <p>Obrigada por confiar no meu trabalho. Seus dados foram salvos.</p>
+      <button class="btn btn-link" onclick="window.location.reload()" style="color: var(--lavender-medium); text-decoration: none;">Enviar outra resposta</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Perguntas atualizadas conforme solicitado
+  const perguntas = [
+    "Sinto algum desconforto ou dor durante a relação.",
+    "Percebo a região vaginal mais seca do que costumava ser.",
+    "Tenho uma sensação de alargamento vaginal (ou escapes de ar).",
+    "Ocasionalmente, perco urina ao tossir, espirrar ou exercitar.",
+    "A aparência dos meus lábios internos me incomoda (flacidez ou tamanho).",
+    "Noto que os lábios externos perderam volume ou estão mais flácidos.",
+    "O tom mais escurecido da pele na área íntima me envergonha.",
+    "O suor excessivo na região íntima ou virilha me incomoda."
+  ];
+
+  const container = document.getElementById('perguntasContainer');
+  perguntas.forEach((p, i) => {
+    container.innerHTML += `
+      <label class="question-label">${i+1}. ${p}</label>
+      <div class="range-container">
+        <input type="range" name="p${i+1}" class="form-range" min="1" max="5" step="1" value="1" 
+               oninput="atualizarNotas(this)">
+        <div class="range-ticks">
+          <span style="color: var(--lavender-dark)">1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+        </div>
+        <div class="range-labels">
+          <span>Não</span>
+          <span>Muito</span>
+        </div>
+      </div>
+    `;
+  });
+
+  function atualizarNotas(el) {
+    const spans = el.nextElementSibling.querySelectorAll('span');
+    spans.forEach((s, idx) => {
+      s.style.color = (idx + 1 == el.value) ? 'var(--lavender-dark)' : '#ccc';
+      s.style.transform = (idx + 1 == el.value) ? 'scale(1.3)' : 'scale(1)';
+    });
+  }
+
+  // Máscara de data DD/MM/AAAA
+  document.getElementById('nascimento').addEventListener('input', function(e) {
+    let v = e.target.value.replace(/\D/g,'');
+    if (v.length > 8) v = v.slice(0,8);
+    if (v.length >= 5) v = v.replace(/^(\d{2})(\d{2})(\d{0,4})/, "$1/$2/$3");
+    else if (v.length >= 3) v = v.replace(/^(\d{2})(\d{0,2})/, "$1/$2");
+    e.target.value = v;
+  });
+
+  document.getElementById('formPaciente').onsubmit = function(e) {
+    e.preventDefault();
+    document.getElementById('btnEnviar').style.display = 'none';
+    document.getElementById('spinner').style.display = 'block';
+    
+    const formData = new FormData(this);
+    const dados = Object.fromEntries(formData.entries());
+
+    google.script.run.withSuccessHandler(() => {
+      document.getElementById('formPaciente').style.display = 'none';
+      document.getElementById('mensagemSucesso').style.display = 'block';
+    }).salvarDados(dados);
+  };
+</script>
+</body>
+</html>
